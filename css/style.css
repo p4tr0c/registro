@@ -1,0 +1,94 @@
+body{
+    background: #f1f1f1;
+}
+* {
+    font-family: sans-serif;
+    color: black;
+}
+#form_upload{
+    display: none;
+}
+table, th, td {
+    border: 1px solid #ddd;
+}
+tr:nth-child(even){background-color: #f2f2f2}
+
+th {
+    /*background-color: #4CAF50;*/
+    color: white;
+      background-color: #11a7ab;
+}
+.ui-button {
+    display: none;
+}
+.asistente .ui-button {
+    display:block;
+}
+/*#var_settings{
+    background:  #333333;
+}
+#var_settings ul li {
+    display: inline;
+    padding: 10px 5px;
+    border: 1px solid #333333;
+    background: #cccccc;
+    font-weight: bold;
+    border-radius: 5px;
+}
+#var_settings ul li a{
+    text-decoration: none;
+}
+#var_settings .name {
+    float: left;
+    padding-bottom: 10px;
+    width: 100%;
+    border: solid 2px #cccccc;
+}
+#var_settings .menu {
+    float: left;
+    width: 95%;
+}*/
+.aprobar-pagos {
+    width: 100%;
+    float: left;
+    padding-top: 20px;
+    border: solid 2px #cccccc;
+    margin-top: 30px;
+}
+.ui-dialog-title {
+    color: white !important;
+}
+.ui-widget-header {
+    border: 1px solid #03254B !important;
+    background: #03254B !important;
+}
+.event_available {
+    float: left;
+    width: 100%;
+}
+.events {
+    float: left;
+    width: 100%;
+}
+.news-sistentente-danger, .news-asistente {
+    color: #856404;
+    background-color: #fff3cd;
+    border-color: #ffeeba;
+        margin: 10px;
+    padding: 5px;
+}
+/*.news-asistente {
+    color: #004085;
+    background-color: #cce5ff;
+    border-color: #b8daff;
+    margin: 10px;
+    padding: 5px;
+}
+
+news-sistentente-danger {
+    color: #004085;
+    background-color: #cce5ff;
+    border-color: #b8daff;
+    margin: 10px;
+    padding: 5px;
+}*/
