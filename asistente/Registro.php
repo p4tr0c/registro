@@ -1,14 +1,14 @@
-<!DOCTYPE html>
 <?php
 include '../dao/DAOUsuario.php';
 $dao = new DAOUsuario();
 $resultado = $dao->getStatusRegistrer();
-if (isset($resultado['status'])) {
-    if ($resultado['status'] != 1) {
-        header("Location:../index.php?message=El registro se encuentra cerrado");
-    }
+$statusRegistro = isset($resultado['status']) ? (int) $resultado['status'] : 0;
+if ($statusRegistro !== 1) {
+    header("Location: ../index.php?message=El registro se encuentra cerrado");
+    exit;
 }
 ?>
+<!DOCTYPE html>
 <html>
     <head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">
         <title>Registro</title>
@@ -173,16 +173,16 @@ if (isset($resultado['status'])) {
                 </select><br>
                 Organizacion/Escuela:<input type="text" name="organization" id="organization"><br>
                 Nivel de Estudios:<input type="text" name="study_level" id="study_level"><br>
-                <img id="captcha" src="../securimage/securimage_show.php" alt="CAPTCHA Image" /><br>
+                <!--<img id="captcha" src="../securimage/securimage_show.php" alt="CAPTCHA Image" /><br>
                 <input type="text" name="captcha_code" size="10" maxlength="6" />
                 <a href="#" onclick="document.getElementById('captcha').src = '../securimage/securimage_show.php?' + Math.random();
-                        return false">[ Different Image ]</a><br>
+                        return false">[ Different Image ]</a><br>-->
                 <input type="submit" value="Registrar" id="submit">
             </form>
 
             <div class="message"><?php
                 if (isset($_GET['message'])) {
-                    echo $_GET['message'];
+                    echo htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8');
                 }
                 ?></div>
         </div>

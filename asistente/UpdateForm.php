@@ -10,9 +10,17 @@ $usuarioLogin = unserialize($_SESSION['usuario']);
 $idUsuario = 0;
 if ($usuario['id_rol'] == 1) {
     include '../dao/DAOUsuario.php';
-    $idUsuario = $_GET['asistente'];
+    $idUsuario = intval($_GET['asistente'] ?? 0);
+    if ($idUsuario <= 0) {
+        header('Location: ../admin/Search.php');
+        exit;
+    }
     $dao = new DAOUsuario();
     $usuario = $dao->getUserByID($idUsuario);
+    if (empty($usuario)) {
+        header('Location: ../admin/Search.php');
+        exit;
+    }
 } else if ($usuario['id_rol'] == 2) {
     $idUsuario = $usuario['id'];
 }
@@ -113,24 +121,24 @@ if ($usuario['id_rol'] == 1) {
 
         <div id="update_asistente" class="update_asistente" title="Actualizar datos">
             <form action="UpdateServices.php" method="post" id="form_update">
-                <input type="hidden" name="id" value="<?php echo $usuario['id']?>">
-                Mail:<input type="text" name="mail" readonly="true" value="<?php echo $usuario['mail']; ?>"><br>
+                <input type="hidden" name="id" value="<?php echo intval($usuario['id'])?>">
+                Mail:<input type="text" name="mail" readonly="true" value="<?php echo htmlspecialchars($usuario['mail'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br>
                 Cambiar contraseña<input type="checkbox" name="changePassword" id="changePassword" >
                 <div id="password">
                     Contraseña:<input type="password" name="passwd" id="passwd" ><br>
                     Confirma tu Contraseña:<input type="password" id="passwd_confirmated" name="passwd_confirmated" ><br>
                 </div>
-                Nombre(s):<input type="text" name="firstname" value="<?php echo $usuario['firstname']; ?>" id="firstname"><br>
-                Apellido Paterno:<input type="text" name="lastname" value="<?php echo $usuario['lastname']; ?>" id="lastname"><br>
-                Apellido Materno:<input type="text" name="motherlastname" value="<?php echo $usuario['motherlastname']; ?>" id="motherlastname"><br>
+                Nombre(s):<input type="text" name="firstname" value="<?php echo htmlspecialchars($usuario['firstname'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" id="firstname"><br>
+                Apellido Paterno:<input type="text" name="lastname" value="<?php echo htmlspecialchars($usuario['lastname'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" id="lastname"><br>
+                Apellido Materno:<input type="text" name="motherlastname" value="<?php echo htmlspecialchars($usuario['motherlastname'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" id="motherlastname"><br>
                 Sexo:<select title="Sexo" name="gender">
-                    <option selected="true" value=<?php echo $usuario['gender']; ?>><?php echo $usuario['gender']; ?></option>
+                    <option selected="true" value="<?php echo htmlspecialchars($usuario['gender'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($usuario['gender'] ?? '', ENT_QUOTES, 'UTF-8'); ?></option>
                     <option value="FEMENINO">FEMENINO</option>
                     <option value="MASCULINO">MASCULINO</option>
                 </select><br>  
-                Fecha de Nacimiento:<input type="text" id="age" class="age" name="age" value="<?php echo $usuario['age']; ?>"><br> 
+                Fecha de Nacimiento:<input type="text" id="age" class="age" name="age" value="<?php echo htmlspecialchars($usuario['age'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br>
                 Estado:<select title="Estado" name="state">
-                    <option selected="true" value="<?php echo $usuario['state']; ?>"><?php echo $usuario['state']; ?></option>
+                    <option selected="true" value="<?php echo htmlspecialchars($usuario['state'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($usuario['state'] ?? '', ENT_QUOTES, 'UTF-8'); ?></option>
                     <option value="Aguascalientes">Aguascalientes</option>
                     <option value="Baja California">Baja California</option>
                     <option value="Baja California Sur">Baja California Sur</option>
@@ -164,19 +172,19 @@ if ($usuario['id_rol'] == 1) {
                     <option value="Yucatan">Yucatán</option>
                     <option value="Zacatecas">Zacatecas</option>
                 </select><br>
-                Ciudad:<input type="text" name="city" value="<?php echo $usuario['city']; ?>" id="city"><br>
+                Ciudad:<input type="text" name="city" value="<?php echo htmlspecialchars($usuario['city'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" id="city"><br>
                 Ocupación:<select title="Ocupacion" name="ocupation">
-                    <option selected="true" value="<?php echo $usuario['ocupation']; ?>"><?php echo $usuario['ocupation']; ?></option>
+                    <option selected="true" value="<?php echo htmlspecialchars($usuario['ocupation'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($usuario['ocupation'] ?? '', ENT_QUOTES, 'UTF-8'); ?></option>
                     <option value="Estudiante">Estudiante</option>
                     <option value="Trabajador">Trabajador</option>
                 </select><br>
-                Organizacion/Escuela:<input type="text" name="organization" value="<?php echo $usuario['organization']; ?>" id="organization"><br>
-                Nivel de Estudios:<input type="text" name="study_level" value="<?php echo $usuario['organization']; ?>" id="study_level"><br>
+                Organizacion/Escuela:<input type="text" name="organization" value="<?php echo htmlspecialchars($usuario['organization'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" id="organization"><br>
+                Nivel de Estudios:<input type="text" name="study_level" value="<?php echo htmlspecialchars($usuario['study_level'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" id="study_level"><br>
                 <input type="submit" value="Actualizar" id="submit">
             </form>
             <div class="message"><?php
                 if (isset($_GET['message'])) {
-                    echo $_GET['message'];
+                    echo htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8');
                 }
                 ?></div>
         </div>

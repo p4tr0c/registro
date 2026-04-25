@@ -7,12 +7,21 @@ if (isset($_SESSION['usuario'])) {
         $dao = ConnectionManager::getInstance();
         $connection = $dao->getConnection();
         $connection->beginTransaction();
+        //obtiene el estatus de diplomas
         $sql = "select status,fecha_lugar,leyenda_taller,leyenda_conferencia from rs_enable_reg WHERE id = 1";
         $stm = $connection->prepare($sql);
         $stm->execute();
         $resultado = $stm->fetch(PDO::FETCH_ASSOC);
-        $dao->closeConnection();
         $statusDiplomas = $resultado;
+
+        //obtiene el estatus de registro de asistentes
+        $sql = "select status,name from rs_enable_reg WHERE id = 2";
+        $stm = $connection->prepare($sql);
+        $stm->execute();
+        $resultado = $stm->fetch(PDO::FETCH_ASSOC);
+        $statusRegistro = $resultado;
+
+        $dao->closeConnection();
     } else {
         header('Location: ../index.php?message=Permisos insuficientes');
     }
@@ -34,9 +43,25 @@ if (isset($_SESSION['usuario'])) {
         <b>Administracion de diplomas y folios</b>
         <?php
         if (isset($_GET['message'])) {
-            echo "<br><br><div class='message' id='message'>" . $_GET['message'] . "</div>";
+            echo "<br><br><div class='message' id='message'>" . htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8') . "</div>";
         }
         ?>
+        <div class="carga aprobar-pagos">
+            <b>Activa/Desactiva el registro de asistentes.</b>
+            <form action="FoliosServices.php" method="post">
+                <?php
+                if ($statusRegistro['status'] == 1) {
+                    echo "Activo:<input type='radio' value='active' name='status' checked='true'><br>";
+                    echo "No Activo:<input type='radio' value='deactive' name='status'><br>";
+                } else {
+                    echo "Activo:<input type='radio' value='active' name='status'><br>";
+                    echo "No Activo:<input type='radio' value='deactive' name='status' checked='true'><br>";
+                }
+                ?>
+                <input type="hidden" name="operation" value="activaRegistro">
+                <input type="submit" value="Cambiar estatus">
+            </form>
+        </div>
         <div class="carga aprobar-pagos">
             <b>Activa/Desactiva la descarga de diplomas:</b><br>
             <form action="FoliosServices.php" method="post">
@@ -50,16 +75,16 @@ if (isset($_SESSION['usuario'])) {
                 }
                 
                 echo "<br>";
-                echo "Lugar y Fecha de emision:<input size='40' type='text' name='fecha' title='Ejemplo: Tuxtepec, Oaxaca a 14 de Marzo de 1990' value='" . $statusDiplomas['fecha_lugar'] . "'>(<font size='1'>Asi aparecera en el diploma. Ejemplo: Tuxtepec, Oaxaca a 14 de Marzo de 1990</font>)<br>";
+                echo "Lugar y Fecha de emision:<input size='40' type='text' name='fecha' title='Ejemplo: Tuxtepec, Oaxaca a 14 de Marzo de 1990' value='" . htmlspecialchars($statusDiplomas['fecha_lugar'] ?? '', ENT_QUOTES, 'UTF-8') . "'>(<font size='1'>Asi aparecera en el diploma. Ejemplo: Tuxtepec, Oaxaca a 14 de Marzo de 1990</font>)<br>";
 
                 echo "<br>";
                 echo "Leyenda talleres:<br><textarea rows='4' cols='80'name='leyenda_taller' title='Ejemplo: Por su destacada partición...'>";
-                echo $statusDiplomas['leyenda_taller'];
+                echo htmlspecialchars($statusDiplomas['leyenda_taller'] ?? '', ENT_QUOTES, 'UTF-8');
                 echo "</textarea><br>(<font size='1'>Asi aparecera en el diploma. Usa {@leyenda_variable} para agregar una variable.</font>)<br>";
 
                 echo "<br>";
                 echo "Leyenda conferencias:<br><textarea rows='4' cols='80'name='leyenda_conferencia' title='Ejemplo: Por su destacada partición...'>";
-                echo $statusDiplomas['leyenda_conferencia'];
+                echo htmlspecialchars($statusDiplomas['leyenda_conferencia'] ?? '', ENT_QUOTES, 'UTF-8');
                 echo "</textarea><br>(<font size='1'>Asi aparecera en el diploma. Usa {@leyenda_variable} para agregar una variable.</font>)<br>";
 
                 ?>
@@ -102,28 +127,29 @@ if (isset($_SESSION['usuario'])) {
                 echo "<th>Eliminar/Desvincular</th><th>Folio</th><th>Nombre</th><th>Apellido Paterno</th><th>Apellido Materno</th><th>Evento</th>";
                 for ($x = 0; $x < sizeof($folios); $x++) {
                     echo "<tr>";
-                    echo "<td><input type='checkbox' name='folio_" . $folios[$x]['folio'] . "' value=" . $folios[$x]['folio'] . "></td>";
-                    echo "<td>" . $folios[$x]['folio'] . "</td>";
+                    $folio = intval($folios[$x]['folio']);
+                    echo "<td><input type='checkbox' name='folio_" . $folio . "' value='" . $folio . "'></td>";
+                    echo "<td>" . $folio . "</td>";
                     if (isset($folios[$x]['firstname'])) {
-                        echo "<td>" . $folios[$x]['firstname'] . "</td>";
+                        echo "<td>" . htmlspecialchars($folios[$x]['firstname'], ENT_QUOTES, 'UTF-8') . "</td>";
                     } else {
                         echo "<td></td>";
                     }
 
                     if (isset($folios[$x]['lastname'])) {
-                        echo "<td>" . $folios[$x]['lastname'] . "</td>";
+                        echo "<td>" . htmlspecialchars($folios[$x]['lastname'], ENT_QUOTES, 'UTF-8') . "</td>";
                     } else {
                         echo "<td></td>";
                     }
 
                     if (isset($folios[$x]['motherlastname'])) {
-                        echo "<td>" . $folios[$x]['motherlastname'] . "</td>";
+                        echo "<td>" . htmlspecialchars($folios[$x]['motherlastname'], ENT_QUOTES, 'UTF-8') . "</td>";
                     } else {
                         echo "<td></td>";
                     }
 
                     if (isset($folios[$x]['name'])) {
-                        echo "<td>" . $folios[$x]['name'] . "</td>";
+                        echo "<td>" . htmlspecialchars($folios[$x]['name'], ENT_QUOTES, 'UTF-8') . "</td>";
                     } else {
                         echo "<td></td>";
                     }

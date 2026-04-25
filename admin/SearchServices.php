@@ -17,46 +17,49 @@ class SearchServices {
         (select et.name from rs_event_type et where et.id_event_type in(select e.id_event_type from rs_event e where e.id in(uc.id_event))) as event_type,
         (select pt.description from rs_payment_type pt where pt.id_payment_type=uc.enable_conferences) as estatus_payment
         from rs_user u left join rs_user_confirmed uc on u.id=uc.id_user) as usuarios"; // where firstname like 'Ser%'";
+        $params = array();
         if (isset($form['textBusqueda']) && isset($form['criterio'])) {
+            $busqueda = trim($form['textBusqueda']);
             if ($form['criterio'] == 'firstname') {
-                $sql.=" where firstname like '" . $form['textBusqueda'] . "%'";
+                $sql .= " where firstname like :fn";
+                $params[':fn'] = $busqueda . '%';
             } else if ($form['criterio'] == 'lastname') {
-                $sql.=" where lastname like '" . $form['textBusqueda'] . "%'";
+                $sql .= " where lastname like :ln";
+                $params[':ln'] = $busqueda . '%';
             } else if ($form['criterio'] == 'motherlastname') {
-                $sql.=" where motherlastname like '" . $form['textBusqueda'] . "%'";
+                $sql .= " where motherlastname like :mln";
+                $params[':mln'] = $busqueda . '%';
             } else if ($form['criterio'] == 'fullname') {
-                $fullName = explode(" ", $form['textBusqueda']);
+                $fullName = explode(" ", $busqueda);
                 $size = sizeof($fullName);
                 if ($size > 0) {
                     if ($size == 1) {
-                        $sql.=" where firstname like '" . $fullName[0] . "%'";
+                        $sql .= " where firstname like :fn0";
+                        $params[':fn0'] = $fullName[0] . '%';
                     } else if ($size == 2) {
-                        $sql.=" where firstname like '" . $fullName[0] . "%'";
-                        $sql.=" and lastname like '" . $fullName[1] . "%'";
+                        $sql .= " where firstname like :fn0 and lastname like :fn1";
+                        $params[':fn0'] = $fullName[0] . '%';
+                        $params[':fn1'] = $fullName[1] . '%';
                     } else if ($size == 3) {
-                        $sql.=" where firstname like '" . $fullName[0] . "%'";
-                        $sql.=" and lastname like '" . $fullName[1] . "%'";
-                        $sql.=" and motherlastname like '" . $fullName[2] . "%'";
+                        $sql .= " where firstname like :fn0 and lastname like :fn1 and motherlastname like :fn2";
+                        $params[':fn0'] = $fullName[0] . '%';
+                        $params[':fn1'] = $fullName[1] . '%';
+                        $params[':fn2'] = $fullName[2] . '%';
                     } else {
                         $name = "";
                         for ($x = 0; $x < $size - 2; $x++) {
-                            if (($size - 3) == $x) {
-                                $name.=$fullName[$x];
-                            } else {
-                                $name.=$fullName[$x] . " ";
-                            }
+                            $name .= ($x == $size - 3) ? $fullName[$x] : $fullName[$x] . " ";
                         }
-                        $sql.=" where firstname like '" . $name . "%'";
-                        $sql.=" and lastname like '" . $fullName[$size - 2] . "%'";
-                        $sql.=" and motherlastname like '" . $fullName[$size - 1] . "%'";
+                        $sql .= " where firstname like :fn0 and lastname like :fn1 and motherlastname like :fn2";
+                        $params[':fn0'] = $name . '%';
+                        $params[':fn1'] = $fullName[$size - 2] . '%';
+                        $params[':fn2'] = $fullName[$size - 1] . '%';
                     }
                 }
             }
         }
-        //echo $sql;
-        //$param = array(':textSearch' => $this->scape($form['textSearch']));
         $stm = $connection->prepare($sql);
-        $stm->execute();
+        $stm->execute($params);
         $result = $stm->fetchAll(PDO::FETCH_ASSOC);
         $dao->closeConnection();
         return $result;

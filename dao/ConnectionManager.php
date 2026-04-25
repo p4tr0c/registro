@@ -11,7 +11,7 @@
  *
  * @author Patricio
  */
-include '../config/config.php';
+include_once '../config/config.php';
 
 class ConnectionManager {
 
@@ -25,7 +25,7 @@ class ConnectionManager {
             //$this->connection = new PDO("mysql:host=localhost;dbname=registro", "root", "", array(PDO::ATTR_PERSISTENT => TRUE, PDO::ATTR_AUTOCOMMIT => FALSE));
             $this->connection = new PDO($url, $config['connection']['username'], $config['connection']['password'], array(PDO::ATTR_PERSISTENT => TRUE, PDO::ATTR_AUTOCOMMIT => FALSE));
         } catch (Exception $e) {
-            echo $e;
+            error_log('DB connection error: ' . $e->getMessage());
             echo "<div class='error-message'>ERROR AL CONECTARSE A BD<br>Intente mas tarde</div>";
             die();
         }

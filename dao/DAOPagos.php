@@ -11,7 +11,7 @@
  *
  * @author pato
  */
-include 'ConnectionManager.php';
+include_once 'ConnectionManager.php';
 
 class DAOPagos {
 
@@ -23,22 +23,25 @@ class DAOPagos {
 
     public function apruebaPagos($arrayPagos) {
         try {
-            $connection = $this->dao->getConnection();
-            $connection->beginTransaction();
-            $sql = "update rs_user_confirmed set enable_conferences=3,approved_time=now() where id in (";
-            $idPagos = "";
-            $x = 0;
+            $placeholders = array();
+            $params = array();
+            $i = 0;
             foreach ($arrayPagos as $key => $value) {
-                ++$x;
-                if ($x == sizeof($arrayPagos)) {
-                    $idPagos = $idPagos . $value;
-                } else {
-                    $idPagos = $idPagos . $value . ',';
+                $id = intval($value);
+                if ($id > 0) {
+                    $placeholders[] = ':id' . $i;
+                    $params[':id' . $i] = $id;
+                    $i++;
                 }
             }
-            $sql.=$idPagos . ")";
+            if (empty($placeholders)) {
+                return array(1 => -1);
+            }
+            $connection = $this->dao->getConnection();
+            $connection->beginTransaction();
+            $sql = "update rs_user_confirmed set enable_conferences=3,approved_time=now() where id in (" . implode(',', $placeholders) . ")";
             $stm = $connection->prepare($sql);
-            $stm->execute();
+            $stm->execute($params);
             $connection->commit();
             $infoResul = $stm->errorInfo();
             $this->dao->closeConnection();

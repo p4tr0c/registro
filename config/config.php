@@ -1,18 +1,18 @@
 <?php
 
+include_once __DIR__ . '/db.credentials.php';
+
 define("databaseConfig", serialize(array(
     'connection' => array(
-        'database' => 'db_name',
-        'username' => 'db_user',
-        'password' => 'db_password',
-        'host' => '127.0.0.1',
-        'port' => '3306',
+        'database' => DB_NAME,
+        'username' => DB_USER,
+        'password' => DB_PASS,
+        'host' => DB_HOST,
+        'port' => DB_PORT,
         'driver' => 'mysql',
     ),
-                )
-));
-
-define("uploadPagos", serialize(array('pathUpload' => '/registro/pagos/', 'max_upload_size' => 6144)));
+)));
+define("uploadPagos", serialize(array('pathUpload' => '/public_html/registro/pagos/', 'max_upload_size' => 6144)));
 
 define("diplomaProperties", serialize(
     array(

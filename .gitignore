@@ -1,3 +1,4 @@
 pagos/*
 registro.sql
+config/db.credentials.php
 

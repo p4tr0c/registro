@@ -5,10 +5,6 @@
  *
  * @author Patricio
  */
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
 class FoliosServices {
 
     public function validaSession() {
@@ -60,6 +56,7 @@ class FoliosServices {
     }
 
     public function busqueda($data) {
+        $params = array();
         if (isset($data['criterio']) || ($data['name'] != '' || strlen($data['name']) > 0)) {
             if (isset($data['criterio'])) {
                 if ($data['criterio'] == 'disponible') {
@@ -76,37 +73,37 @@ class FoliosServices {
 from rs_folio f order by folio asc";
                 }
             } else if ($data['name'] != '' || strlen($data['name']) > 0) {
-                echo strlen($data['name']) . "<br>";
-                $name = $data['name'];
+                $searchName = trim($data['name']);
                 $sql = "select u.firstname,u.lastname,u.motherlastname,f.folio,e.name from rs_user u,rs_folio f,rs_event e
                         where f.id_user_confirmed in(select id from rs_user_confirmed where id_user=u.id and id_event=e.id) and e.id in(select id_event from rs_user_confirmed where id_user=u.id) ";
-                $fullName = explode(" ", $data['name']);
+                $params = array();
+                $fullName = explode(" ", $searchName);
                 $size = sizeof($fullName);
                 if ($size > 0) {
                     if ($size == 1) {
-                        $sql.=" and firstname like '" . $fullName[0] . "%'";
+                        $sql .= " and firstname like :fn0";
+                        $params[':fn0'] = $fullName[0] . '%';
                     } else if ($size == 2) {
-                        $sql.=" and firstname like '" . $fullName[0] . "%'";
-                        $sql.=" and lastname like '" . $fullName[1] . "%'";
+                        $sql .= " and firstname like :fn0 and lastname like :fn1";
+                        $params[':fn0'] = $fullName[0] . '%';
+                        $params[':fn1'] = $fullName[1] . '%';
                     } else if ($size == 3) {
-                        $sql.=" and firstname like '" . $fullName[0] . "%'";
-                        $sql.=" and lastname like '" . $fullName[1] . "%'";
-                        $sql.=" and motherlastname like '" . $fullName[2] . "%'";
+                        $sql .= " and firstname like :fn0 and lastname like :fn1 and motherlastname like :fn2";
+                        $params[':fn0'] = $fullName[0] . '%';
+                        $params[':fn1'] = $fullName[1] . '%';
+                        $params[':fn2'] = $fullName[2] . '%';
                     } else {
                         $name = "";
                         for ($x = 0; $x < $size - 2; $x++) {
-                            if (($size - 3) == $x) {
-                                $name.=$fullName[$x];
-                            } else {
-                                $name.=$fullName[$x] . " ";
-                            }
+                            $name .= ($x == $size - 3) ? $fullName[$x] : $fullName[$x] . " ";
                         }
-                        $sql.=" and firstname like '" . $name . "%'";
-                        $sql.=" and lastname like '" . $fullName[$size - 2] . "%'";
-                        $sql.=" and motherlastname like '" . $fullName[$size - 1] . "%'";
+                        $sql .= " and firstname like :fn0 and lastname like :fn1 and motherlastname like :fn2";
+                        $params[':fn0'] = $name . '%';
+                        $params[':fn1'] = $fullName[$size - 2] . '%';
+                        $params[':fn2'] = $fullName[$size - 1] . '%';
                     }
                 }
-                $sql.=" order by folio asc";
+                $sql .= " order by folio asc";
             }
             //echo $sql;
             include '../dao/ConnectionManager.php';
@@ -114,10 +111,9 @@ from rs_folio f order by folio asc";
             $connection = $dao->getConnection();
             $connection->beginTransaction();
             $stm = $connection->prepare($sql);
-            $stm->execute();
+            $stm->execute($params);
             $result = $stm->fetchAll(PDO::FETCH_ASSOC);
             $dao->closeConnection();
-            // var_dump($result);
             return $result;
         }
     }
@@ -182,6 +178,25 @@ from rs_folio f order by folio asc";
         header("Location:Diplomas.php");
     }
 
+    public function statusRegistro($data) {
+        include '../dao/ConnectionManager.php';
+        $dao = ConnectionManager::getInstance();
+        $connection = $dao->getConnection();
+        $connection->beginTransaction();
+        $sql = "UPDATE rs_enable_reg SET status=:status WHERE id = 2";
+        $stm = $connection->prepare($sql);
+        $param = array();
+
+        $param = array(':status' => 0);
+        if ($data['status'] === 'active') {
+            $param = array(':status' => 1);
+        }
+		
+        $stm->execute($param);
+        $connection->commit();
+        $dao->closeConnection();
+        header("Location:Diplomas.php");
+    }
 }
 
 $folios = new FoliosServices();
@@ -200,6 +215,10 @@ if (isset($_POST['operation'])) {
     }
     if ($_POST['operation'] == 'delete_desvincula') {
         $folios->deleteDesvincula($_POST);
+        header("Location:Diplomas.php");
+    }
+    if ($_POST['operation'] == 'activaRegistro') {
+        $folios->statusRegistro($_POST);
         header("Location:Diplomas.php");
     }
 }

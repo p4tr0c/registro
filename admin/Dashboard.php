@@ -20,7 +20,7 @@ if (isset($_SESSION['usuario'])) {
     header('Location: ../index.php?message=Debe iniciar session');
 }
 if (isset($_GET['message'])) {
-    echo $_GET['message'];
+    echo htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8');
 }
 ?>
 <html>
@@ -31,11 +31,11 @@ if (isset($_GET['message'])) {
     </head>
     <body>
         <div id="var_settings" class="var_settings">
-            <div class="name"><p><?php echo $usuario['firstname'] . " " . $usuario['lastname'] . " " . $usuario['motherlastname'] ?></p></div>
+            <div class="name"><p><?php echo htmlspecialchars($usuario['firstname'] . ' ' . $usuario['lastname'] . ' ' . $usuario['motherlastname'], ENT_QUOTES, 'UTF-8'); ?></p></div>
             <ul class="menu">
                 <li title="Buscar asistente"><a href="Search.php">Buscar Asistentes</a></li>
                 <li title="Buscar asistente"><a href="ReportesForm.php">Reportes</a></li>
-                <li title="Buscar asistente"><a href="Encuesta.php">Encuesta</a></li>
+                <li title="Gestión de preguntas y resultados de encuesta"><a href="GestionEncuesta.php">Encuesta</a></li>
                 <li title="Crea/Edita una conferencia o taller"><a href="Eventos.php">Eventos</a></li>   
                 <li title="Administracion de diplomas, carga Folios"><a href="Diplomas.php">Diplomas</a></li>
                 <li><a href="UpdateForm.php">Actualizar mis datos</a></li>
@@ -80,16 +80,15 @@ if (isset($_GET['message'])) {
                             $pago = $tokenPayment[sizeof($tokenPayment) - 1];
                         }
                         echo "<tr>";
-                        echo "<td>" . $userPaid[$x]['mail'] . "</td>";
-                        echo "<td>" . $userPaid[$x]['firstname'] . "</td>";
-                        echo "<td>" . $userPaid[$x]['lastname'] . "</td>";
-                        echo "<td>" . $userPaid[$x]['motherlastname'] . "</td>";
-                        echo "<td>" . $userPaid[$x]['name'] . "</td>";
-                        echo "<td>" . $userPaid[$x]['event_type'] . "</td>";
-                        echo "<td>" . $userPaid[$x]['reg_time'] . "</td>";
-                        echo "<td><a href='" . $userPaid[$x]['payment'] . "' target='_blank '>Comprobante</a>";
-                        echo "</td>";
-                        echo "<td><input type='checkbox' name='aprobar_" . $userPaid[$x]['id_confirmed'] . "' value='" . $userPaid[$x]['id_confirmed'] . "'</td></tr>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['mail'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['firstname'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['lastname'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['motherlastname'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['name'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['event_type'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($userPaid[$x]['reg_time'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td><a href='" . htmlspecialchars($userPaid[$x]['payment'], ENT_QUOTES, 'UTF-8') . "' target='_blank'>Comprobante</a></td>";
+                        echo "<td><input type='checkbox' name='aprobar_" . intval($userPaid[$x]['id_confirmed']) . "' value='" . intval($userPaid[$x]['id_confirmed']) . "'</td></tr>";
                     }
                     ?>
                 </table>

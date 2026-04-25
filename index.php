@@ -37,9 +37,7 @@ if (isset($_SESSION['usuario'])) {
             </form>
             <div class="message"><?php
                 if (isset($_GET['message'])) {
-                    $nopermitidos=array("<",">","/","'");
-                    $msg=str_replace($nopermitidos,"",$_GET['message']);
-                    echo $msg;
+                    echo htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8');
                 }
                 ?></div>
         </div>

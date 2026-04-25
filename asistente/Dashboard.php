@@ -5,6 +5,7 @@
  * @author Patricio
  */
 include '../dao/DAOUsuario.php';
+include '../dao/DAOEncuesta.php';
 session_start();
 if (isset($_SESSION['usuario'])) {
     $usuario = unserialize($_SESSION['usuario']);
@@ -18,12 +19,15 @@ if (isset($_SESSION['usuario'])) {
 }
 $usuario = unserialize($_SESSION['usuario']);
 $daoUsuario = new DAOUsuario();
+$daoEncuesta = new DAOEncuesta();
 $eventos = $daoUsuario->getInscriptions($usuario['id']);
 $eventsAvailable = $daoUsuario->getEventsAvailable($usuario['id']);
-$news= $daoUsuario->getNews();
+$news = $daoUsuario->getNews();
+$encuestaCompletada = intval($daoEncuesta->getStatusEncuesta($usuario['id'])['total']) > 0;
+$hayPreguntas = count($daoEncuesta->getAllPreguntas()) > 0;
 //.*registro.*
 if (isset($_GET['message'])) {
-    echo $_GET['message'];
+    echo htmlspecialchars($_GET['message'], ENT_QUOTES, 'UTF-8');
 }
 ?>
 <html>
@@ -63,7 +67,7 @@ if (isset($_GET['message'])) {
     <body class="asistente">
         <div id="asistente-home">
             <div id="var_settings" class="var_settings">
-                <div class="name"><p><?php echo $usuario['firstname'] . ' ' . $usuario['lastname'] . ' ' . $usuario['motherlastname'] . ' ' ?></p></div>
+                <div class="name"><p><?php echo htmlspecialchars($usuario['firstname'] . ' ' . $usuario['lastname'] . ' ' . $usuario['motherlastname'], ENT_QUOTES, 'UTF-8'); ?></p></div>
                 <ul class="menu">
                     <li><a href="UpdateForm.php">Actualizar datos</a></li>
                     <li><a href="../filters/CloseSession.php">Salir</a></li>
@@ -77,7 +81,7 @@ echo '<div class="news-sistentente-danger">No hay noticias por el momento!</div>
                        
                        for ($x=0;$x<count($news);$x++) {
             echo '<div class="news-asistente">';
-            echo $news[$x]['news'];
+            echo htmlspecialchars($news[$x]['news'], ENT_QUOTES, 'UTF-8');
             echo '</div>';
                        }
                    }
@@ -97,20 +101,23 @@ echo '<div class="news-sistentente-danger">No hay noticias por el momento!</div>
                     echo "<p class='enabled-events'>Estas insrito a los siguientes eventos:</p>";
                     for ($x = 0; $x < sizeof($eventos); $x++) {
                         echo "<tr>";
-                        echo "<td>" . $eventos[$x]['event_type'] . "</td>";
-                        echo "<td>" . $eventos[$x]['evento'] . "</td>";
-                        echo "<td>" . $eventos[$x]['description'] . "</td>";
-                        echo "<td>" . $eventos[$x]['speaker'] . "</td>";
-
-                        echo "<td>" . $eventos[$x]['estatus'] . "</td>";
+                        echo "<td>" . htmlspecialchars($eventos[$x]['event_type'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventos[$x]['evento'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventos[$x]['description'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventos[$x]['speaker'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventos[$x]['estatus'], ENT_QUOTES, 'UTF-8') . "</td>";
                         if ($eventos[$x]['enable_conferences'] == 1) {
-                            echo "<td><button onclick=getIdEvent('" . $eventos[$x]['id'] . "') id='openDialog'>Subir</button></td>";
+                            echo "<td><button onclick=\"getIdEvent('" . intval($eventos[$x]['id']) . "')\" id='openDialog'>Subir</button></td>";
                         } else {
-                            echo "<td><a href='" . $eventos[$x]['payment'] . "' target='_blank'>archivo</a></td>";
+                            echo "<td><a href='" . htmlspecialchars($eventos[$x]['payment'], ENT_QUOTES, 'UTF-8') . "' target='_blank'>archivo</a></td>";
                         }
                         if ($eventos[$x]['status_diploma'] == 1) {
-                            echo "<td><a href='GeneraDiploma.php?id_event=" . $eventos[$x]['id_event'] . "'>Descargar</a> </td>";
                             $encuesta = true;
+                            if (!$hayPreguntas || $encuestaCompletada) {
+                                echo "<td><a href='GeneraDiploma.php?id_event=" . intval($eventos[$x]['id_event']) . "'>Descargar</a></td>";
+                            } else {
+                                echo "<td><em>Contesta la encuesta primero</em></td>";
+                            }
                         } else {
                             echo "<td>No disponible</td>";
                         }
@@ -134,13 +141,13 @@ echo '<div class="news-sistentente-danger">No hay noticias por el momento!</div>
                     <?php
                     for ($x = 0; $x < sizeof($eventsAvailable); $x++) {
                         echo "<tr>";
-                        echo "<td>" . $eventsAvailable[$x]['event_type'] . "</td>";
-                        echo "<td>" . $eventsAvailable[$x]['name'] . "</td>";
-                        echo "<td>" . $eventsAvailable[$x]['description'] . "</td>";
-                        echo "<td>" . $eventsAvailable[$x]['speaker'] . "</td>";
-                        echo "<td>" . $eventsAvailable[$x]['quota_available'] . "</td>";
-                        echo "<td>" . $eventsAvailable[$x]['start_time'] . "</td>";
-                        echo "<td><input type='checkbox' name='inscribir_" . $eventsAvailable[$x]['id'] . "' value='" . $eventsAvailable[$x]['id'] . "'</td>";
+                        echo "<td>" . htmlspecialchars($eventsAvailable[$x]['event_type'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventsAvailable[$x]['name'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventsAvailable[$x]['description'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . htmlspecialchars($eventsAvailable[$x]['speaker'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td>" . intval($eventsAvailable[$x]['quota_available']) . "</td>";
+                        echo "<td>" . htmlspecialchars($eventsAvailable[$x]['start_time'], ENT_QUOTES, 'UTF-8') . "</td>";
+                        echo "<td><input type='checkbox' name='inscribir_" . intval($eventsAvailable[$x]['id']) . "' value='" . intval($eventsAvailable[$x]['id']) . "'</td>";
                         echo "</tr>";
                     }
                     ?>
@@ -163,46 +170,42 @@ echo '<div class="news-sistentente-danger">No hay noticias por el momento!</div>
     </div>
 
         <?php
-        /*if ($encuesta == true) {
-            $encuesta_result = $daoUsuario->getStatusEncuesta($usuario['id']);
-            if ($encuesta_result['total'] < 1) {
-                echo "<div id='encuesta' title='Encuesta'>";
-                echo "Su opini&oacute;n es importante para tratar de mejorar nuestro desempe&ntilde;o. La informaci&oacute;n aqui recopilada nos resultar&aacute; muy &uacute;til para conocer sus valoraciones y sugerencias. Por favor, califique su grado de satisfacci&oacute;n en los siguientes puntos, teniendo en cuenta que el 1 implica el m&iacute;nimo grado de satisfacci&oacute;n y 5 el m&aacute;ximo (marque la casilla) <b>MUCHAS GRACIAS</b>";
-                echo "<form action='encuesta.php' method='post'>";
-                echo "<table class='encuesta' border=1>";
-                echo "<th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>";
-                $preguntas = $daoUsuario->getEncuesta();
-                $grupo = NULL;
-                //array_unique($preguntas['grupo']);
-                for ($index = 0; $index < sizeof($preguntas); $index++) {
-                    if ($grupo == NULL) {
-                        $grupo = $preguntas[$index]['grupo'];
-                        echo "<tr><td colspan='6' align='center'><b>" . $grupo . "</b></td></tr>";
-                    } else {
-                        if ($grupo != $preguntas[$index]['grupo']) {
-                            $grupo = $preguntas[$index]['grupo'];
-                            echo "<tr><td colspan='6' align='center'><b>" . $grupo . "</b></td></tr>";
-                        }
-                    }
-                    echo "<tr>";
-                    echo "<td>" . $preguntas[$index]['pregunta'] . "</td>";
-                    if ($preguntas[$index]['pregunta_abierta'] == 0) {
-                        for ($valor = 1; $valor < 6; $valor++) {
-                            echo "<td><input type='radio' name=" . $preguntas[$index]['id_pregunta'] . " value='" . $valor . "'></td>";
-                        }
-                    } else {
-                        echo "<td colspan='5'><input type='text' name='" . $preguntas[$index]['id_pregunta'] . "'></td>";
-                    }
-                    echo "</tr>";
+        if ($encuesta && $hayPreguntas && !$encuestaCompletada) {
+            $preguntas = $daoEncuesta->getEncuesta();
+            $idsCerradas = array_values(array_map(
+                fn($p) => (int) $p['id_pregunta'],
+                array_filter($preguntas, fn($p) => $p['pregunta_abierta'] == 0)
+            ));
+            echo "<div id='encuesta' title='Encuesta'>";
+            echo "<p>Su opini&oacute;n es importante para mejorar nuestro desempe&ntilde;o. Por favor califique del 1 (m&iacute;nimo) al 5 (m&aacute;ximo). <b>MUCHAS GRACIAS</b></p>";
+            echo "<form action='encuesta.php' method='post'>";
+            echo "<table class='encuesta' border='1'>";
+            echo "<tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>";
+            $grupo = null;
+            for ($index = 0; $index < count($preguntas); $index++) {
+                if ($grupo !== $preguntas[$index]['grupo']) {
+                    $grupo = $preguntas[$index]['grupo'];
+                    echo "<tr><td colspan='6' align='center'><b>" . htmlspecialchars($grupo, ENT_QUOTES, 'UTF-8') . "</b></td></tr>";
                 }
-                echo "</table>";
-                echo "<input type='hidden' name='id_usuario'value='" . $usuario['id'] . "'>";
-                echo "<input type='submit' id='submitencuesta' value='Enviar y continuar'>";
-                echo "</form>";
-                echo "</div>";
-                echo "<script>alert('Tu opinion es importante, te agredeceremos contestes la siguiente encuesta para que puedas seguir navegando')</script>";
+                echo "<tr>";
+                echo "<td>" . htmlspecialchars($preguntas[$index]['pregunta'], ENT_QUOTES, 'UTF-8') . "</td>";
+                if ($preguntas[$index]['pregunta_abierta'] == 0) {
+                    for ($valor = 1; $valor <= 5; $valor++) {
+                        echo "<td><input type='radio' name='" . intval($preguntas[$index]['id_pregunta']) . "' value='" . $valor . "' required></td>";
+                    }
+                } else {
+                    echo "<td colspan='5'><input type='text' name='" . intval($preguntas[$index]['id_pregunta']) . "' style='width:100%'></td>";
+                }
+                echo "</tr>";
             }
-        }*/
+            echo "</table>";
+            echo "<input type='hidden' name='id_usuario' value='" . intval($usuario['id']) . "'>";
+            echo "<br><input type='submit' id='submitencuesta' value='Enviar y descargar diploma'>";
+            echo "</form>";
+            echo "</div>";
+            echo "<script>var idsCerradas = " . json_encode($idsCerradas) . ";</script>";
+            echo "<script>alert('Para descargar tu diploma es necesario que contestes la siguiente encuesta. ¡Muchas gracias!')</script>";
+        }
         ?>
         <script>
             $(function () {
@@ -217,17 +220,18 @@ echo '<div class="news-sistentente-danger">No hay noticias por el momento!</div>
         <script>
             $(document).ready(function () {
                 $('#submitencuesta').click(function (event) {
-                    valida = true;
-                    for (i = 1; i < 22; i++) {
-                        if ($('input[name="' + i + '"]:checked').val() == null) {
+                    if (typeof idsCerradas === 'undefined') return;
+                    var valida = true;
+                    for (var i = 0; i < idsCerradas.length; i++) {
+                        if ($('input[name="' + idsCerradas[i] + '"]:checked').val() == null) {
                             valida = false;
+                            break;
                         }
                     }
-                    if (valida == false) {
-                        alert("Por favor contesta todas las preguntas");
+                    if (!valida) {
+                        alert("Por favor contesta todas las preguntas de calificación");
                         event.preventDefault();
                     }
-
                 });
             });
         </script>

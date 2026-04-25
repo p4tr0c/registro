@@ -22,6 +22,7 @@ class Login {
             if ($infoUsuario['valid'] == true) {
                 $usuario = $infoUsuario['usuario'];
                 session_start();
+                session_regenerate_id(true);
                 $_SESSION['usuario'] = serialize($usuario);
                 if ($usuario['id_rol'] == 1) {//admin
                     header('Location: ../admin/Dashboard.php');

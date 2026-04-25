@@ -5,7 +5,7 @@
  *
  * @author Patricio
  */
-include 'ConnectionManager.php';
+include_once 'ConnectionManager.php';
 
 class DAOUsuario {
 
