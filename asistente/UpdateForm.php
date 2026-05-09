@@ -67,7 +67,7 @@ if ($usuario['id_rol'] == 1) {
         <script>
             $(document).ready(function() {
                 $('#submit').click(function(event) {
-                    var regex = /[^a-zA-ZáéíóúÁÉÍÓÚñ\s\-\/]/;
+                    var regex = /[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s\-\/]/;
                     var pass = $('#passwd').val();
                     var pass_confir = $('#passwd_confirmated').val();
                     if ((changePassActive==true)&&(pass !== pass_confir)) {
